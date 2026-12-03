@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: internetshop-config
+data:
+  APP_MODE: "kubernetes"
+  Lab__Enabled: "true"
+  Lab__RequestDelaySeconds: "0"
+  Lab__RaceDelaySeconds: "1"
+  Lab__EnableFailureInjection: "false"

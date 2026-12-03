@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internetshop-api
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: internetshop-api
+
+  template:
+    metadata:
+      labels:
+        app: internetshop-api
+
+    spec:
+      containers:
+        - name: internetshop-api
+          image: internetshop-api:lab9
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          envFrom:
+            - configMapRef:
+                name: internetshop-config
+
+            - secretRef:
+                name: internetshop-secrets
+
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+
+            - name: Broker__BaseUrl
+              value: "http://host.docker.internal:5090/"
+
+            - name: Broker__Endpoints__0
+              value: "http://host.docker.internal:5090/"
+
+            - name: Broker__Endpoints__1
+              value: "http://host.docker.internal:5091/"
+
+            - name: DemoReplication__StateFile
+              value: "/tmp/internetshop/replication-state.json"
+
+            - name: Consensus__Nodes__0__Id
+              value: "1"
+
+            - name: Consensus__Nodes__0__BaseUrl
+              value: "http://host.docker.internal:5201"
+
+            - name: Consensus__Nodes__1__Id
+              value: "2"
+
+            - name: Consensus__Nodes__1__BaseUrl
+              value: "http://host.docker.internal:5202"
+
+            - name: Consensus__Nodes__2__Id
+              value: "3"
+
+            - name: Consensus__Nodes__2__BaseUrl
+              value: "http://host.docker.internal:5203"
+
+            - name: Consensus__Nodes__3__Id
+              value: "4"
+
+            - name: Consensus__Nodes__3__BaseUrl
+              value: "http://host.docker.internal:5204"
+
+            - name: Consensus__Nodes__4__Id
+              value: "5"
+
+            - name: Consensus__Nodes__4__BaseUrl
+              value: "http://host.docker.internal:5205"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 12
+
+          livenessProbe:
+            httpGet:
+              path: /api/time
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+      terminationGracePeriodSeconds: 20
