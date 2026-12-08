@@ -21,9 +21,7 @@ Provisioning method: kind
 4. Создать секреты:
 
 ```bash
-kubectl create secret generic internetshop-secrets \
-  --from-literal='ConnectionStrings__InternetShopDb=Host=host.docker.internal;Port=5434;Database=internet_shop_db;Username=shop_user;Password=shop_password' \
-  --from-literal='ConnectionStrings__InternetShopReplicaDb=Host=host.docker.internal;Port=5435;Database=internet_shop_db;Username=shop_user;Password=shop_password'
+kubectl create secret generic internetshop-secrets --from-literal="ConnectionStrings__InternetShopDb=Host=host.docker.internal;Port=5434;Database=internet_shop_db;Username=shop_user;Password=shop_password" --from-literal="ConnectionStrings__InternetShopReplicaDb=Host=host.docker.internal;Port=5435;Database=internet_shop_db;Username=shop_user;Password=shop_password" --dry-run=client -o yaml | kubectl apply -f -
 ```
 
 5. Применить манифесты:
@@ -48,10 +46,10 @@ kubectl port-forward service/internetshop-api 8081:8080
 
 В отдельном терминале проверить доступность кластера:
 ```bash
-curl -i http://localhost:8081/health
-curl -i http://localhost:8081/api/time
-curl -i http://localhost:8081/api/products
-curl -i http://localhost:8081/api/replication/status
+curl.exe -i "http://localhost:8081/health"
+curl.exe -i "http://localhost:8081/api/time"
+curl.exe -i "http://localhost:8081/api/products"
+curl.exe -i "http://localhost:8081/api/replication/status"
 ```
 
 7. Масштабирование с 1 до 3 подов:
