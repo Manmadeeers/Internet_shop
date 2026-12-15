@@ -19,10 +19,9 @@ public sealed class GlobalExceptionHandler(
             IncorrectOperationException => (StatusCodes.Status400BadRequest, "Incorrect operation"),
             IncorrectInputDataException => (StatusCodes.Status400BadRequest, "Incorrect input data"),
             ObjectMissingException => (StatusCodes.Status404NotFound, "Object not found"),
-            DbUpdateException update when IsConnectionFailure(update)
+            _ when IsConnectionFailure(exception)
                 => (StatusCodes.Status503ServiceUnavailable, "Database unavailable"),
             DbUpdateException => (StatusCodes.Status409Conflict, "Database conflict"),
-            NpgsqlException => (StatusCodes.Status503ServiceUnavailable, "Database unavailable"),
             _ => (StatusCodes.Status500InternalServerError, "Internal server error")
         };
 
@@ -49,7 +48,7 @@ public sealed class GlobalExceptionHandler(
 
     private static bool IsConnectionFailure(Exception exception)
     {
-        for (var current = exception.InnerException; current is not null; current = current.InnerException)
+        for (var current = exception; current is not null; current = current.InnerException)
             if (current is NpgsqlException and not PostgresException ||
                 current is System.Net.Sockets.SocketException)
                 return true;

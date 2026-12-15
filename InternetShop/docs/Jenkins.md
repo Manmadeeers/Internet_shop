@@ -6,3 +6,4 @@
 $env:JENKINS_HOME = "C:\jenkins\home"
 java -jar C:\jenkins\jenkins.war --httpPort=8082
 ```
+
