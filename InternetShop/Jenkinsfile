@@ -11,6 +11,8 @@ pipeline {
         KUBE_CONTEXT = 'docker-desktop'
         DOTNET_CLI_TELEMETRY_OPTOUT = '1'
         DOTNET_NOLOGO = '1'
+        IMAGE_NAME = 'internetshop-api'
+        KUBE_CONTEXT = 'docker-desktop'
     }
 
     stages {
@@ -61,6 +63,15 @@ pipeline {
                 artifacts: 'InternetShop/TestResults/*.trx',
                 allowEmptyArchive: true
             )
+                }
+            }
+        }
+        stage('Package') {
+            steps {
+                dir('InternetShop') {
+                    bat 'docker build --file Dockerfile.api --tag %IMAGE_NAME%:%BUILD_NUMBER% .'
+                    bat 'docker image inspect %IMAGE_NAME%:%BUILD_NUMBER% --format "ID={{.Id}} Size={{.Size}} Created={{.Created}}"'
+                    bat 'docker image ls %IMAGE_NAME%'
                 }
             }
         }
