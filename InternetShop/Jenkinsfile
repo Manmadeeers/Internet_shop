@@ -34,5 +34,35 @@ pipeline {
                 bat 'kubectl --context %KUBE_CONTEXT% cluster-info'
             }
         }
+        stage('Restore') {
+            steps {
+                dir('InternetShop') {
+                    bat 'dotnet restore InternetShop.sln'
+                }
+            }
+        }
+        stage('Build') {
+            steps {
+                dir('InternetShop') {
+                    bat 'dotnet build InternetShop.sln --configuration Release --no-restore -p:EnableProjectDataOnBuild=false'
+                }
+            }
+        }
+        stage('Test') {
+            steps {
+                dir('InternetShop') {
+                    bat 'dotnet test tests\\InternetShop.Tests.csproj --configuration Release --no-build -p:EnableProjectDataOnBuild=false --logger "trx;LogFileName=tests.trx" --results-directory TestResults'
+                }
+            }
+
+            post {
+                always {
+                    archiveArtifacts(
+                artifacts: 'InternetShop/TestResults/*.trx',
+                allowEmptyArchive: true
+            )
+                }
+            }
+        }
     }
 }
