@@ -121,7 +121,7 @@ app.MapGet("/health", async (ShopDbContext db, CancellationToken ct) =>
     try
     {
         return await db.Database.CanConnectAsync(ct)
-            ? Results.Ok(new { status = "Healthy", database = "Connected" })
+            ? Results.Ok(new { status = "Healthy", database = "Connecteds" })
             : Results.Json(new { status = "Unhealthy", database = "Disconnected" }, statusCode: 503);
     }
     catch (Exception exception) when (exception is not OperationCanceledException)

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: internetshop-api
-          image: internetshop-api:lab9
+          image: internetshop-api:latest
           imagePullPolicy: IfNotPresent
 
           ports:
