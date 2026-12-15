@@ -60,6 +60,11 @@ public sealed class SemaphoreOrderService(
             .OrderBy(x => x)
             .ToList();
 
+        await using var transaction =
+            await db.Database.BeginTransactionAsync(ct);
+
+        await shop.LockProductsForOrderCreationAsync(productIds, ct);
+
         Order order;
         var stockEvents = new List<StockUpdated>();
 
@@ -173,6 +178,8 @@ public sealed class SemaphoreOrderService(
                 "UNLOCK",
                 $"Products={string.Join(",", productIds)}");
         }
+
+        await transaction.CommitAsync(ct);
 
         events.Publish(new OrderCreated(
             order.Id,

@@ -72,6 +72,11 @@ public sealed class ShopService(
             .OrderBy(x => x)
             .ToList();
 
+        await using var transaction =
+            await db.Database.BeginTransactionAsync(ct);
+
+        await LockProductsForOrderCreationAsync(productIds, ct);
+
         Order order;
         var stockEvents = new List<StockUpdated>();
 
@@ -187,6 +192,8 @@ public sealed class ShopService(
                     $"Products={string.Join(",", productIds)}");
             }
         }
+
+        await transaction.CommitAsync(ct);
 
         events.Publish(new OrderCreated(
             order.Id,
@@ -515,6 +522,18 @@ public sealed class ShopService(
     {
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"SELECT pg_advisory_xact_lock({81}, {productId})", ct);
+    }
+
+    internal async Task LockProductsForOrderCreationAsync(
+        IEnumerable<int> productIds,
+        CancellationToken ct)
+    {
+        foreach (var productId in productIds)
+        {
+            execution.Write(logger, "DB-WAIT", $"Product={productId}");
+            await LockProductAsync(productId, ct);
+            execution.Write(logger, "DB-LOCK", $"Product={productId}");
+        }
     }
 
     private async Task LockOrderAsync(int orderId, CancellationToken ct)
