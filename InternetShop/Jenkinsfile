@@ -74,5 +74,18 @@ pipeline {
                 }
             }
         }
+        stage('Deploy') {
+            steps {
+                dir('InternetShop') {
+                    bat 'kubectl --context %KUBE_CONTEXT% apply -f k8s\\configmap.yaml'
+                    bat 'kubectl --context %KUBE_CONTEXT% apply -f k8s\\service.yaml'
+                    bat 'kubectl --context %KUBE_CONTEXT% apply -f k8s\\deployment.yaml'
+                    bat 'kubectl --context %KUBE_CONTEXT% set image deployment/internetshop-api internetshop-api=%IMAGE_NAME%:%BUILD_NUMBER%'
+                    bat 'kubectl --context %KUBE_CONTEXT% rollout status deployment/internetshop-api --timeout=180s'
+                    bat 'kubectl --context %KUBE_CONTEXT% get deployment internetshop-api -o jsonpath="{.spec.template.spec.containers[0].image}"'
+                    bat 'kubectl --context %KUBE_CONTEXT% get pods -l app=internetshop-api -o wide'
+                }
+            }
+        }
     }
 }
