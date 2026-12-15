@@ -12,7 +12,6 @@ pipeline {
         DOTNET_CLI_TELEMETRY_OPTOUT = '1'
         DOTNET_NOLOGO = '1'
         IMAGE_NAME = 'internetshop-api'
-        KUBE_CONTEXT = 'docker-desktop'
     }
 
     stages {
