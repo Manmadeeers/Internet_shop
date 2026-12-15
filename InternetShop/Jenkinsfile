@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        KUBE_CONTEXT = 'docker-desktop'
+        DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+        DOTNET_NOLOGO = '1'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                deleteDir()
+                checkout scm
+                bat 'git log -1 --oneline'
+            }
+        }
+
+        stage('Check environment') {
+            steps {
+                bat 'git --version'
+                bat 'dotnet --info'
+                bat 'java -version'
+                bat 'docker version'
+                bat 'docker context show'
+                bat 'docker info'
+                bat 'kubectl version --client'
+                bat 'kubectl --context %KUBE_CONTEXT% cluster-info'
+            }
+        }
+    }
+}
