@@ -49,9 +49,8 @@ public sealed class ClientTaskMiddleware(
             try
             {
                 context.RequestAborted.ThrowIfCancellationRequested();
-                if (HttpMethods.IsPost(context.Request.Method) &&
-                    context.Request.Path.Equals("/api/operations/CreateOrder") || context.Request.Path.Equals("/api/operations/RaceCreateOrder") || context.Request.Path.Equals("/api/operations/SyncCreateOrder") || context.Request.Path.Equals("/api/operations/SemaphoreCreateOrder"))
-                    await Task.Delay(TimeSpan.FromSeconds(options.Value.RaceDelaySeconds),
+                if (context.Request.Path.StartsWithSegments("/api/operations"))
+                    await Task.Delay(TimeSpan.FromSeconds(options.Value.RequestDelaySeconds),
                         context.RequestAborted);
                 await next(context);
             }

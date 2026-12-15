@@ -25,6 +25,7 @@ public sealed class InternetShopApiFactory(string connectionString,
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:InternetShopDb"] = connectionString,
+                ["DemoReplication:Enabled"] = "false",
                 ["Lab:Enabled"] = "true",
                 ["Lab:RequestDelaySeconds"] = requestDelaySeconds.ToString(),
                 ["Lab:RaceDelaySeconds"] = raceDelaySeconds.ToString(),
