@@ -83,7 +83,7 @@ public sealed class Lab2Tests(PostgresFixture postgres, ITestOutputHelper output
         using var response2 = await b;
         var end1 = await logs.Wait("1", "END");
         var end2 = await logs.Wait("2", "END");
-        Assert.Equal(HttpStatusCode, response1.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response1.StatusCode);
         Assert.Equal(HttpStatusCode.OK, response2.StatusCode);
         Assert.True(start1.Time <= start2.Time && start2.Time < end1.Time);
         Assert.True(end1.Time - start1.Time >= TimeSpan.FromSeconds(9.5));
